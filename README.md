@@ -1,74 +1,83 @@
-# Deep-Learning-for-Bacteriocin-Classification-BacLABNet  
-## Base Paper Reproduction + Improvements
+# Deep Learning for Bacteriocin Classification (BacLABNet)
 
-This repository contains two complete implementations:
+Reproduction and improvement of a deep learning pipeline that classifies bacteriocin protein sequences as produced by Lactic Acid Bacteria (**BacLAB**) or by other organisms (**Non-BacLAB**), using k-mer features combined with learned sequence embeddings.
 
-1. **Base Paper Implementation** — Reproduction of the original BacLABNet deep learning workflow.
-2. **Improved Model** — My enhanced version using modern ML techniques for better accuracy and robustness.
+This repository builds on, and reproduces, the original BacLABNet research:
 
----
+> González LL et al. (2025). *Deep learning neural network development for the classification of bacteriocin sequences produced by lactic acid bacteria.* (see `Base-Paper.pdf` in this repo)
 
-## Project Summary
+## Contents
 
-The goal is to classify protein sequences into:
+| File | Description |
+|---|---|
+| `Base_Paper_Implementation.ipynb` | Reproduction of the original BacLABNet workflow |
+| `Base_Paper_Improvement.ipynb` | Enhanced version with modern training techniques |
+| `Base-Paper.pdf` | Original reference paper |
+| `Improvements-ResearchPaper.pdf` | Write-up of the improvements made in this repo |
+| `data_BacLAB_and_nonBacLAB (1).csv` | Sequence dataset used for training/evaluation |
+| `LR .xlsx` | Learning-rate experiment log |
 
-- **BacLAB (1)** — bacteriocins produced by Lactic Acid Bacteria  
-- **Non-BacLAB (0)** — bacteriocins from other organisms  
+## Problem
 
-The base model follows the original research design, while the improved model adds more powerful techniques to enhance performance.
+Classify protein sequences into:
 
----
+- **BacLAB (1)** — bacteriocins produced by Lactic Acid Bacteria
+- **Non-BacLAB (0)** — bacteriocins from other organisms
 
-## Base Paper Implementation
+Dataset: ~25k BacLAB and ~25k Non-BacLAB sequences from UniProt, length 50–2000 amino acids.
 
-The reproduction includes:
+## How It Works
 
-- k-mer extraction (3, 5, 7, 15, 20)
-- Top 100 frequent k-mers → binary feature vectors
-- Pretrained GRU embedding model (128-D)
-- Concatenated features passed into a Deep Neural Network
+```mermaid
+flowchart LR
+    A[Protein sequences\n50-2000 aa] --> B[k-mer extraction\n3, 5, 7, 15, 20]
+    B --> C[Top-100 frequent\nk-mers -> binary vector]
+    A --> D[Pretrained GRU\nembedding model, 128-D]
+    C --> E[Concatenate features]
+    D --> E
+    E --> F[Deep Neural Network]
+    F --> G[K-fold cross-validation]
+    G --> H[Metrics: Accuracy, Precision,\nRecall, F1, Loss]
+```
+
+### Base paper implementation
+
+- k-mer extraction at sizes 3, 5, 7, 15, 20
+- Top-100 frequent k-mers encoded as binary feature vectors
+- Pretrained GRU embedding model (128-D) over raw sequence
+- Concatenated k-mer + embedding features fed into a DNN
 - 30-fold cross-validation
-- Metrics: Accuracy, Loss, Precision, Recall, F1
+- **Best result:** 91.47% accuracy using the 5-mer + 7-mer + embedding combination
 
-**Best base model performance:**  
-Accuracy: **91.47%** with 5-mer + 7-mer + embedding vector combo.
+### Improvements
 
----
+| Technique | Purpose |
+|---|---|
+| Train-only TF-IDF k-mer extraction | Prevents data leakage from test folds, improves generalization |
+| Mixup data augmentation | Smooths decision boundaries, reduces overfitting |
+| Class-balanced focal loss | Handles class imbalance, focuses training on hard samples |
+| Ensemble neural networks | Averages multiple DNN outputs for higher stability/accuracy |
 
-## Improvements Added
+Also adds stratified k-fold splitting, weighted sampling, and feature scaling (PCA/StandardScaler) on top of the base pipeline.
 
-The improved notebook includes four major enhancements:
+## Tech Stack
 
-### 1. Train-Only TF-IDF k-mer Extraction  
-Prevents data leakage, improves generalization.
+- Python, PyTorch (`torch`, `torch.nn`, `torch.nn.functional`)
+- scikit-learn (`KFold`, `StratifiedKFold`, `PCA`, `StandardScaler`, classification metrics)
+- pandas, NumPy
+- matplotlib, seaborn (visualization)
 
-### 2. Mixup Data Augmentation  
-Smooths decision boundaries & reduces overfitting.
+## Usage
 
-### 3. Class-Balanced Focal Loss  
-Handles class imbalance and focuses training on hard samples.
+Both notebooks are self-contained (written for Google Colab — `Base_Paper_Improvement.ipynb` mounts Google Drive for data access). To run locally:
 
-### 4. Ensemble Neural Networks  
-Averages multiple DNN outputs for higher stability and accuracy.
+```bash
+pip install torch scikit-learn pandas numpy matplotlib seaborn
+jupyter notebook Base_Paper_Implementation.ipynb
+```
 
----
-
-## Dataset
-
-Used sequences from UniProt with:
-
-- Length: 50–2000 amino acids
-- ~25k BacLAB sequences
-- ~25k Non-BacLAB sequences  
-
----
-
-## Reference (Base Paper)
-González LL et al. (2025).  
-*Deep learning neural network development for the classification of bacteriocin sequences produced by lactic acid bacteria.*
-
----
+Then run `Base_Paper_Improvement.ipynb` for the enhanced pipeline, pointing the data-loading cell at `data_BacLAB_and_nonBacLAB (1).csv`.
 
 ## License
-Open for academic and research use.
 
+Not formally licensed — the author has noted this work is open for academic and research use. No `LICENSE` file is present in this repository.
